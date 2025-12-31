@@ -1,7 +1,7 @@
-const CACHE_VERSION = "v1.1.12";
+const CACHE_VERSION = "v1.1.17";
 const CACHE_NAME = "cache-" + CACHE_VERSION;
 
-const PRECACHE_URLS = [];
+const PRECACHE_URLS = ["/index.html", "/offline.html"];
 
 self.addEventListener("install", (event) => {
   //   console.log("install", CACHE_VERSION, event);
@@ -47,7 +47,10 @@ self.addEventListener("fetch", async (event) => {
   if (!request.url.startsWith("http")) return;
 
   // html跳转 略过
-  if (request.mode === "navigate") return;
+  if (request.mode === "navigate") {
+    event.respondWith(handleHtmlRequest(request));
+    return;
+  }
 
   // mock
   if (request.url === "http://localhost/test") {
@@ -59,7 +62,7 @@ self.addEventListener("fetch", async (event) => {
     return;
   }
 
-  // console.log("fetch", request.url, request.mode);
+  console.log("fetch", request.url, request.mode);
 
   event.respondWith(handleStaticRequest(request));
 });
@@ -83,4 +86,24 @@ async function handleStaticRequest(request) {
   cache.put(request, response.clone());
 
   return response;
+}
+
+async function handleHtmlRequest(request) {
+  // 先查缓存
+  const cached = await caches.match(request);
+  if (cached) {
+    console.log("from cache", request.url);
+    return cached;
+  }
+  console.log("from fetch", request.url);
+
+  // 缓存没有，尝试网络请求
+  try {
+    const response = await fetch(request);
+    return response;
+  } catch (error) {
+    // 网络失败，返回离线页面
+    const offline = await caches.match("/offline.html");
+    return offline;
+  }
 }

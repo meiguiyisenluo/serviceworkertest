@@ -1,17 +1,19 @@
 <!DOCTYPE html>
 <html>
-<head>
-  <title>离线</title>
-</head>
-<body>
-  <h1>当前离线</h1>
-  <p>请检查网络连接</p>
-  <button onclick="location.reload()">重试</button>
-  <script>
-    // 当网络恢复时自动刷新页面
-    window.addEventListener('online', () => {
-      location.reload();
-    });
-  </script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>离线</title>
+  </head>
+  <body>
+    <h1>当前离线</h1>
+    <p>请检查网络连接</p>
+    <button onclick="location.reload()">重试</button>
+    <script>
+      // 当网络恢复时自动刷新页面
+      window.addEventListener("online", () => {
+        location.reload();
+      });
+    </script>
+  </body>
 </html>
